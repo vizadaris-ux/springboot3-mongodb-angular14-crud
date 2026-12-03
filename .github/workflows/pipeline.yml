@@ -20,29 +20,24 @@ jobs:
       - name: Descargar repositorio
         uses: actions/checkout@v4
 
-      - name: Configurar Java 17
-        uses: actions/setup-java@v4
-        with:
-          distribution: temurin
-          java-version: '17'
+      - name: Verificar herramientas instaladas
+        run: |
+          java -version
+          mvn -version
+          node -v
+          npm -v
 
       - name: Probar Backend Spring Boot
         working-directory: backend/crud-application
         run: mvn -B test
 
-      - name: Configurar Node.js 20
-        uses: actions/setup-node@v4
-        with:
-          node-version: '20'
-
       - name: Instalar dependencias Angular
         working-directory: frontend/crud-application
-        run: npm ci
+        run: npm ci --fetch-retries=5 --fetch-retry-mintimeout=20000 --fetch-retry-maxtimeout=120000
 
       - name: Verificar compilacion Angular
         working-directory: frontend/crud-application
         run: npm run build
-
 
   # JOB 2: BUILD
   build:
@@ -56,7 +51,6 @@ jobs:
 
       - name: Construir imagenes Docker
         run: docker compose build
-
 
   # JOB 3: DEPLOY
   deploy:
@@ -76,3 +70,4 @@ jobs:
 
       - name: Comprobar aplicacion web
         run: curl --fail --retry 5 --retry-delay 5 http://localhost:8081
+
